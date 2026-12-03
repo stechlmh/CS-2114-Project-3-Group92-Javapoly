@@ -1,0 +1,17 @@
+Changes from the spec
+Deliverable 4 added jail, with three ways out: pay $50, use a Get Out of Jail Free card, or wait up to three turns. We added methods for reading jail turns and held cards so the model and tests could check them without accessing Player fields directly. If a player tries to pay bail with insufficient funds, the game shows an error and counts the turn as a wait.
+
+Separation of concerns. 
+We now think about MVC in terms of who owns each decision. GameState decides whether bail is allowed, GameController coordinates the turn, and GameView handles console input and output.
+
+Where it paid off.
+We could test jail entry, payment, and skipped turns directly in GameStateTest without running the console. The view reused its existing prompt and message methods.
+
+What jail revealed. 
+The board and queues supported jail without changes to their underlying structures, but GameState still checks strings to identify some effects. We’d redraw the diagram with a shared effect interface so a board space and a card could trigger the same jail rule independently of their wording.
+
+Where MVC felt like overhead.
+A yes-or-no bail prompt required the controller to call the model, handle a failed payment, and call the model again to process the wait. We kept that coordination in handleTurn() and left the bail rules in the model.
+
+GenAI.
+In Project 3, we moved from asking ChatGPT to review MVC boundaries and Big-O estimates to requesting specific JUnit cases, such as failed bail and interleaved queue operations. We checked those suggestions against the game rules and credited AI assistance in the README.
