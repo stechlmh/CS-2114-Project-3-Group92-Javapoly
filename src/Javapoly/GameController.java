@@ -300,13 +300,13 @@ public class GameController
 
     // ----------------------------------------------------------
     /**
-     * Return random 1–6.
+     * Return random value as would be received from rolling two six-sided die.
      *
-     * @return random die value from 1 to 6
+     * @return random value as would be received from rolling two six-sided die
      */
     public int rollDie()
     {
-        return random.nextInt(6) + 1;
+        return random.nextInt(6) + random.nextInt(6) + 2;
     }
 
     // ----------------------------------------------------------
