@@ -13,7 +13,14 @@ Javapoly is a console Monopoly-style game for 2-4 players built using a circular
 
 All source and test files are in `src/Javapoly` under the `Javapoly` package.
 
-To compile and run the console program through the controller and view:
+To compile and run the Swing GUI (recommended for demo):
+- In Eclipse or VS Code: right-click `src/Javapoly/JavapolyGUI.java` and select **Run As > Java Application**.
+- From the command line (macOS/Linux):
+
+    javac -d bin $(ls src/Javapoly/*.java | grep -v "Test\.java")
+    java -cp bin Javapoly.JavapolyGUI
+
+To compile and run the console version through the controller and view:
 - In Eclipse or VS Code: right-click `src/Javapoly/GameController.java` and select **Run As > Java Application**.
 - From the command line (macOS/Linux):
 
@@ -84,6 +91,7 @@ How our design absorbed the Deliverable 4 change feature and final build updates
 | GameController.java | Kyle, Pratham Singh | Kyle wrote class structure; Pratham wired turn loop, jail bail prompts, tax/house prompts, `GameView` summaries, and bad-input handling, GenAI-assisted |
 | GameControllerTest.java | Pratham Singh | wrote and added tests for turns, jail flow, tax spaces, house/hotel building, and view methods, GenAI-assisted |
 | GameView.java | Thomas, Maple, Pratham Singh | Thomas & Maple designed and expanded view display methods; Pratham implemented `Scanner` console methods |
+| JavapolyGUI.java | Pratham Singh | wrote Swing GUI board, player standings, action buttons, and event log connected to `GameState` |
 | writeups/Pratham_Singh_Writeup.md | Pratham Singh | wrote individual final reflection |
 
 GenAI: We used ChatGPT during the scope and specification phases to review our MVC boundaries, method signatures, and Big-O complexities. For Deliverable 3, Deliverable 4, and the final build, we used AI to verify which classes our Jail change feature would touch across the model/view line, brainstorm edge-case JUnit tests (including interleaved enqueue/dequeue order on `Queue`, `getSpaceByName`, `sendToJail`, `handleJailTurn`, `payTax`, and `buildHouse` bad-input cases), and double-check branch coverage. We reviewed and ran all code and tests ourselves to verify they match our class contracts.

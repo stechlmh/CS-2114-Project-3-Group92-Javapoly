@@ -10,7 +10,7 @@ Before this project it just sounded like splitting code into different files so 
 
 ## Where did keeping the model and view apart pay off?
 
-It helped a ton when writing JUnit tests. Since `Queue`, `BoardState`, and `GameState` do not depend on `GameView` at all, I could test movement, rent, card draws, jail, taxes, and house building straight in JUnit without faking console input for everything. It also makes it way easier to swap out the console view later if we add a simple GUI, because all the actual game rules are already separate from `GameView`.
+It helped a ton when writing JUnit tests. Since `Queue`, `BoardState`, and `GameState` do not depend on `GameView` at all, I could test movement, rent, card draws, jail, taxes, and house building straight in JUnit without faking console input for everything. It also paid off when I added a simple Swing GUI (`JavapolyGUI`) on top of `GameState` at the end without having to edit a single model class, because all the game rules were already separate from the console view.
 
 ## What did adding your D4 feature reveal about your design, and what would you draw differently if you started over?
 
