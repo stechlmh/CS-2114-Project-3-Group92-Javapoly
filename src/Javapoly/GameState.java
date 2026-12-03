@@ -219,6 +219,82 @@ public class GameState {
         }
     }
 
+    /**
+     * Charges tax to the active player for landing on a tax space.
+     *
+     * @param space the tax space landed on
+     * @return the tax amount charged
+     */
+    public int payTax(Space space) {
+        return payTax(getCurrentPlayer(), space);
+    }
+
+    /**
+     * Charges tax to the given player for landing on a tax space.
+     * Income Tax costs $200 and Luxury Tax costs $100.
+     *
+     * @param player the player paying tax
+     * @param space the space landed on
+     * @return the tax amount charged
+     * @throws IllegalArgumentException if player or space is null
+     */
+    public int payTax(Player player, Space space) {
+        if (player == null || space == null) {
+            throw new IllegalArgumentException("Player and space cannot be null");
+        }
+        if (player.isBankrupt() || !"TAX".equalsIgnoreCase(space.getEffect())) {
+            return 0;
+        }
+        int taxAmount = "Luxury Tax".equalsIgnoreCase(space.getName()) ? 100 : 200;
+        int newBalance = player.getMoney() - taxAmount;
+        if (newBalance < 0) {
+            player.setMoney(0);
+            bankruptPlayer(player);
+        }
+        else {
+            player.setMoney(newBalance);
+        }
+        return taxAmount;
+    }
+
+    /**
+     * Builds one house (or hotel at level 5) on a property owned by the active
+     * player.
+     *
+     * @param property the property to develop
+     * @return true if built, false otherwise
+     */
+    public boolean buildHouse(PropertySpace property) {
+        return buildHouse(getCurrentPlayer(), property);
+    }
+
+    /**
+     * Builds one house (or hotel at level 5) on a property owned by the given
+     * player.
+     *
+     * @param player the owner building on the property
+     * @param property the property to develop
+     * @return true if built, false otherwise
+     */
+    public boolean buildHouse(Player player, PropertySpace property) {
+        if (player == null || property == null) {
+            return false;
+        }
+        if (player != getCurrentPlayer() || player.isBankrupt()) {
+            return false;
+        }
+        if (property.getOwner() != player || property.getHouses() >= 5) {
+            return false;
+        }
+        int cost = property.getHouseCost();
+        if (player.getMoney() < cost) {
+            return false;
+        }
+        player.setMoney(player.getMoney() - cost);
+        property.setHouses(property.getHouses() + 1);
+        return true;
+    }
+
     // ----------------------------------------------------------
     /**
      * Draws a card from the specified deck, applies its signed money effect

@@ -378,6 +378,7 @@ public class GameStateTest extends TestCase
         assertEquals(10, s.getIndex());
         s.setEffect("Bonus");
         assertEquals("Bonus", s.getEffect());
+        s.triggerEffect(null);
         s.triggerEffect(namedPlayer);
 
         Event ev = new Event();
@@ -589,5 +590,80 @@ public class GameStateTest extends TestCase
         p1.setInJail(false);
         state.sendToJail(p1);
         assertTrue(p1.isInJail());
+    }
+
+    /**
+     * Tests tax space deductions and house/hotel building normal and bad inputs.
+     */
+    public void testTaxAndPropertyDevelopment()
+    {
+        state.startGame(2);
+        Player p1 = state.getPlayers()[0];
+        Player p2 = state.getPlayers()[1];
+
+        Exception nullPlayerTax = null;
+        try
+        {
+            state.payTax(null, new Space("Income Tax", 4, "TAX"));
+        }
+        catch (Exception e)
+        {
+            nullPlayerTax = e;
+        }
+        assertTrue(nullPlayerTax instanceof IllegalArgumentException);
+
+        Exception nullSpaceTax = null;
+        try
+        {
+            state.payTax(p1, null);
+        }
+        catch (Exception e)
+        {
+            nullSpaceTax = e;
+        }
+        assertTrue(nullSpaceTax instanceof IllegalArgumentException);
+
+        Space go = state.getBoard().getSpaceByName("GO");
+        Space incomeTax = state.getBoard().getSpaceByName("Income Tax");
+        Space luxuryTax = state.getBoard().getSpaceByName("Luxury Tax");
+
+        assertEquals(0, state.payTax(go));
+        assertEquals(200, state.payTax(incomeTax));
+        assertEquals(1300, p1.getMoney());
+        assertEquals(100, state.payTax(luxuryTax));
+        assertEquals(1200, p1.getMoney());
+
+        PropertySpace med = (PropertySpace)state.getBoard().getSpaceByName("Mediterranean Avenue");
+        assertFalse(state.buildHouse(null, med));
+        assertFalse(state.buildHouse(p1, null));
+        assertFalse(state.buildHouse(p2, med));
+        assertFalse(state.buildHouse(med));
+
+        assertTrue(state.buyProperty(med));
+        assertEquals(50, med.getHouseCost());
+        assertEquals(2, med.getRent());
+
+        assertTrue(state.buildHouse(med));
+        assertEquals(1, med.getHouses());
+        assertEquals(4, med.getRent());
+
+        for (int i = 0; i < 4; i++)
+        {
+            assertTrue(state.buildHouse(med));
+        }
+        assertEquals(5, med.getHouses());
+        assertEquals(12, med.getRent());
+        assertFalse(state.buildHouse(med));
+
+        PropertySpace boardwalk = (PropertySpace)state.getBoard().getSpaceByName("Boardwalk");
+        assertEquals(200, boardwalk.getHouseCost());
+        assertTrue(state.buyProperty(boardwalk));
+        p1.setMoney(50);
+        assertFalse(state.buildHouse(boardwalk));
+
+        assertEquals(200, state.payTax(incomeTax));
+        assertTrue(p1.isBankrupt());
+        assertEquals(0, state.payTax(p1, incomeTax));
+        assertFalse(state.buildHouse(p1, boardwalk));
     }
 }

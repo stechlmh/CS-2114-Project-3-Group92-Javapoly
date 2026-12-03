@@ -74,7 +74,9 @@ public class PropertySpace extends Space
      */
     public PropertySpace(String name, int index, int cost, int baseRent)
     {
-        this(name, index, "Property", cost, new int[] { baseRent },
+        this(name, index, "Property", cost,
+            new int[] { baseRent, baseRent * 2, baseRent * 3, baseRent * 4,
+                baseRent * 5, baseRent * 6 },
             new PropertySpace[0], "Color");
         if (baseRent < 0)
         {
@@ -91,6 +93,15 @@ public class PropertySpace extends Space
     @SuppressWarnings("javadoc")
     public int getCost() {
         return price;
+    }
+
+    /**
+     * Returns the cost to build one house or hotel on this property.
+     *
+     * @return the build cost
+     */
+    public int getHouseCost() {
+        return Math.max(50, price / 2);
     }
 
     @SuppressWarnings("javadoc")

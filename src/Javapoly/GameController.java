@@ -235,6 +235,35 @@ public class GameController
                     gameView.showMessage(current.getName() + " is bankrupt!");
                 }
             }
+            else if (prop.getHouses() < 5 && current.getMoney() >= prop.getHouseCost())
+            {
+                String label = (prop.getHouses() == 4) ? "a hotel" : "a house";
+                while (true)
+                {
+                    String choice = gameView.getInput("Build " + label + " on "
+                        + prop.getName() + " for $" + prop.getHouseCost() + "? (y/n):");
+                    if (choice == null || "n".equalsIgnoreCase(choice)
+                        || "no".equalsIgnoreCase(choice))
+                    {
+                        break;
+                    }
+                    else if ("y".equalsIgnoreCase(choice)
+                        || "yes".equalsIgnoreCase(choice))
+                    {
+                        if (gameState.buildHouse(prop))
+                        {
+                            gameView.showMessage(current.getName() + " built "
+                                + label + " on " + prop.getName()
+                                + " (New rent: $" + prop.getRent() + ").");
+                        }
+                        break;
+                    }
+                    else
+                    {
+                        gameView.showError("Invalid option. Enter y or n.");
+                    }
+                }
+            }
         }
         else if (landed instanceof CardSpace
             || "CHANCE".equalsIgnoreCase(landed.getEffect())
@@ -254,6 +283,16 @@ public class GameController
             catch (IllegalStateException e)
             {
                 gameView.showError(e.getMessage());
+            }
+        }
+        else if ("TAX".equalsIgnoreCase(landed.getEffect()))
+        {
+            int tax = gameState.payTax(landed);
+            gameView.showMessage(current.getName() + " paid $" + tax
+                + " for " + landed.getName() + ".");
+            if (current.isBankrupt())
+            {
+                gameView.showMessage(current.getName() + " is bankrupt!");
             }
         }
         updateView();
@@ -279,9 +318,22 @@ public class GameController
         Player current = gameState.getCurrentPlayer();
         Space pos = current.getPosition();
         String spaceName = (pos != null) ? pos.getName() : "None";
-        gameView.showMessage("Status -> " + current.getName() + ": $"
-            + gameState.getPlayerBalance(current) + " at " + spaceName
-            + " (Properties: " + current.getOwnedProperties().size() + ")");
+        gameView.showPlayerStatus(current.getName(),
+            gameState.getPlayerBalance(current), spaceName);
+        Player[] players = gameState.getPlayers();
+        String[] lines = new String[players.length];
+        for (int i = 0; i < players.length; i++)
+        {
+            Player p = players[i];
+            String pSpace = (p.getPosition() != null)
+                ? p.getPosition().getName() : "None";
+            String status = p.isBankrupt() ? " [BANKRUPT]"
+                : (p.isInJail() ? " [IN JAIL]" : "");
+            lines[i] = p.getName() + ": $" + gameState.getPlayerBalance(p)
+                + " at " + pSpace + " (Properties: "
+                + p.getOwnedProperties().size() + ")" + status;
+        }
+        gameView.showAllPlayers(lines);
     }
 
     /**

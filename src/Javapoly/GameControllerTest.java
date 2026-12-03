@@ -241,6 +241,85 @@ public class GameControllerTest extends TestCase
         assertFalse(view.promptBuyProperty("Baltic Ave", 60));
     }
 
+    /**
+     * Tests tax spaces, building houses/hotels, and bad-input handling in GameController.
+     */
+    public void testTaxAndBuildHouseInController()
+    {
+        GameState state = new GameState();
+        state.startGame(2);
+        Player p1 = state.getCurrentPlayer();
+        PropertySpace med = (PropertySpace)state.getBoard().getSpaceByName("Mediterranean Avenue");
+        state.buyProperty(med);
+
+        p1.setPosition(state.getBoard().getStartSpace());
+        GameController buildCtrl = new GameController(state,
+            new GameView(new Scanner("maybe\ny\n")),
+            new FixedRandom(new int[] { 0 }));
+        buildCtrl.handleTurn();
+        assertEquals(1, med.getHouses());
+
+        p1.setPosition(state.getBoard().getStartSpace());
+        GameController declineCtrl = new GameController(state,
+            new GameView(new Scanner("n\nno\n")),
+            new FixedRandom(new int[] { 0 }));
+        declineCtrl.handleTurn();
+        assertEquals(1, med.getHouses());
+
+        p1.setPosition(state.getBoard().getStartSpace());
+        declineCtrl.handleTurn();
+        assertEquals(1, med.getHouses());
+
+        med.setHouses(4);
+        p1.setPosition(state.getBoard().getStartSpace());
+        GameController hotelCtrl = new GameController(state,
+            new GameView(new Scanner("yes\n")),
+            new FixedRandom(new int[] { 0 }));
+        hotelCtrl.handleTurn();
+        assertEquals(5, med.getHouses());
+
+        p1.setPosition(state.getBoard().getStartSpace());
+        hotelCtrl.handleTurn();
+        assertEquals(5, med.getHouses());
+
+        med.setHouses(0);
+        p1.setMoney(10);
+        p1.setPosition(state.getBoard().getStartSpace());
+        hotelCtrl.handleTurn();
+        assertEquals(0, med.getHouses());
+
+        GameState failBuildState = new GameState()
+        {
+            @Override
+            public boolean buildHouse(PropertySpace p)
+            {
+                return false;
+            }
+        };
+        failBuildState.startGame(2);
+        PropertySpace fMed = (PropertySpace)failBuildState.getBoard().getSpaceByName("Mediterranean Avenue");
+        failBuildState.buyProperty(fMed);
+        failBuildState.getCurrentPlayer().setPosition(failBuildState.getBoard().getStartSpace());
+        GameController failBuildCtrl = new GameController(failBuildState,
+            new GameView(new Scanner("y\n")),
+            new FixedRandom(new int[] { 0 }));
+        failBuildCtrl.handleTurn();
+        assertEquals(0, fMed.getHouses());
+
+        p1.setMoney(1000);
+        p1.setPosition(state.getBoard().getSpaceByName("Baltic Avenue"));
+        GameController taxCtrl = new GameController(state,
+            new GameView(new Scanner("")),
+            new FixedRandom(new int[] { 0 }));
+        taxCtrl.handleTurn();
+        assertEquals(800, p1.getMoney());
+
+        p1.setMoney(50);
+        p1.setPosition(state.getBoard().getSpaceByName("Park Place"));
+        taxCtrl.handleTurn();
+        assertTrue(p1.isBankrupt());
+    }
+
     private static class FixedRandom extends Random
     {
         private int[] values;
